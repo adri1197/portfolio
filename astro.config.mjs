@@ -1,7 +1,70 @@
 import { defineConfig } from 'astro/config';
+import tailwind from '@astrojs/tailwind';
+import sitemap from '@astrojs/sitemap';
+import compress from 'astro-compress';
+import preact from '@astrojs/preact';
 
 export default defineConfig({
-  site: 'https://adri1197.github.io/portfolio/',
-  base: process.env.NODE_ENV === 'production' ? '/portfolio' : '/',
+  site: 'https://garrettheath4.com/',
   output: 'static',
+  trailingSlash: 'always',
+
+  // Integrations
+  integrations: [tailwind(), sitemap(), compress({
+    css: true,
+    html: true,
+    js: true,
+    img: {
+      quality: 80,
+    },
+    svg: true,
+    logger: 1,
+  }), preact({
+    compat: true
+  })],
+
+  vite: {
+    clearScreen: false,
+
+    build: {
+      cssCodeSplit: true
+    },
+    ssr: {
+      external: ['aos']
+    }
+  },
+
+  // Add cache headers for static assets
+  headers: {
+    '/_astro/*': [
+      {
+        key: 'Cache-Control',
+        value: 'public, max-age=31536000, immutable'
+      }
+    ],
+    '/assets/*': [
+      {
+        key: 'Cache-Control',
+        value: 'public, max-age=31536000, immutable'
+      }
+    ],
+    '/*.css': [
+      {
+        key: 'Cache-Control',
+        value: 'public, max-age=31536000, immutable'
+      }
+    ],
+    '/*.js': [
+      {
+        key: 'Cache-Control',
+        value: 'public, max-age=31536000, immutable'
+      }
+    ],
+    '/*.webp': [
+      {
+        key: 'Cache-Control',
+        value: 'public, max-age=31536000, immutable'
+      }
+    ]
+  }
 });
